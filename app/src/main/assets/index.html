@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00a86b">
+<title>Diferencial de abdome agudo</title>
+<meta name="claude:search" content="App de celular para diagnóstico diferencial de abdome agudo: o médico marca os achados passo a passo (paciente, mapa das regiões do abdome, características da dor, sintomas, exame físico e antecedentes) e o app ordena os cinco tipos sindrômicos (inflamatório, obstrutivo, perfurativo, hemorrágico e vascular), com hipóteses que abrem ao toque e um pedido de exames pronto para copiar. Barra de abas inferior, visual verde-esmeralda com uma cor por tipo.">
+<style>
+@font-face{font-family:SG;src:url(fonts/sg-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:SG;src:url(fonts/sg-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:SG;src:url(fonts/sg-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#04140d);--card:light-dark(#ffffff,#0b231a);--ink:light-dark(#0b0b0b,#e9f5ef);--mut:light-dark(#566159,#9fbcae);--line:light-dark(#e1e6e3,#1d3a2d);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69b);--emt:light-dark(#e3f6ee,#0f3326);--pk:light-dark(#ffd6e0,#3a1a25);--red:light-dark(#c01530,#ff7a8f);--redt:light-dark(#fde8ec,#3a1219);--nav:64px;--inf:#e8772e;--obs:#2f6fdb;--per:#7b4bc4;--hem:#d62839;--vas:#0f8b8d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 SG,"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:var(--em);color:#06120c;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.top h1 svg{width:30px;height:30px;flex:none}
+.clr{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#06120c;color:#fff;font-weight:600;cursor:pointer;flex:none}
+.clr:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+<header class="top pad">
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="10" fill="#06120c"/><path d="M5 12h22M5 20h22M12.3 3v26M19.7 3v26" stroke="#00a86b" stroke-width="1.6"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg>Abdome agudo</h1>
+  <button class="clr" id="clr">Limpar</button>
+</header>
+
+<style>
+.app{max-width:1440px;margin:0 auto}
+.view{padding-top:16px;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.view[hidden]{display:none}
+.vh{font-size:28px;font-weight:800;margin:4px 0 14px}
+.empty{background:var(--card);border:1px dashed var(--line);padding:22px 18px;border-radius:16px;color:var(--mut);text-align:center}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+@media(min-width:1000px){
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);align-items:start}
+  .view,.view[hidden]{display:block;height:calc(100vh - 68px);overflow-y:auto;padding-bottom:32px;border-right:1px solid var(--line)}
+  .tabs,.live,.abar{display:none!important}
+  .xa{display:flex!important}
+}
+</style>
+<main class="app">
+
+<style>
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px 4px}
+.steps::-webkit-scrollbar{display:none}
+.sb{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;cursor:pointer}
+.sb i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:13.5px;font-weight:800}
+.sb[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sb[aria-current=step] i{background:var(--em);color:#06120c}
+.sb.has i{background:var(--em);color:#06120c}
+.sb:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.stp[hidden]{display:none}
+.stp h2{font-size:28px;font-weight:800;margin-bottom:4px}
+.hint{color:var(--mut);margin:0 0 16px;font-size:15px}
+.sec{background:var(--card);border-radius:18px;padding:14px 14px 6px;margin-bottom:12px}
+.sec h3{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
+.ch{position:relative}
+.ch input,.rg input,.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.ch span{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;background:var(--card);user-select:none}
+.ch input:checked+span{background:var(--emd);color:#fff;border-color:var(--emd)}
+.ch input:focus-visible+span,.rg input:focus-visible+span{outline:3px solid var(--em);outline-offset:2px}
+body.m .fem{display:none}
+.agebox{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.agebox button{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:24px;font-weight:600;cursor:pointer}
+.agebox input{width:110px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:26px;font-weight:800;text-align:center}
+.agebox span{color:var(--mut)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{position:relative;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:600;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--em);outline-offset:2px}
+.torso{max-width:380px;margin:0 auto 8px;padding:20px 16px 16px;border-radius:44% 44% 34% 34% / 22% 22% 30% 30%;background:var(--pk)}
+.sides{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--mut);margin:0 6px 6px}
+.rgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rg{position:relative}
+.rg span{display:grid;place-items:center;text-align:center;min-height:78px;padding:6px;border-radius:12px;background:var(--card);border:1.5px solid transparent;font-size:13.5px;font-weight:600;line-height:1.2;cursor:pointer;user-select:none}
+.rg input:checked+span{background:var(--emd);color:#fff}
+.rg.umb span{background-image:radial-gradient(circle at 50% 78%,var(--line) 0 4px,transparent 5px)}
+.dif{display:flex;justify-content:center;margin:10px 0 4px}
+.snav{display:flex;gap:10px;margin-top:18px}
+.snav button{flex:1;min-height:52px;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer;border:1.5px solid var(--line);background:var(--card)}
+.snav .nx{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.snav button:disabled{opacity:.4;cursor:default}
+.snav button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+</style>
+<section class="view pad" id="v-ach" aria-label="Achados">
+  <nav class="steps" id="steps" aria-label="Etapas"></nav>
+  <form id="f" onsubmit="return false"></form>
+  <div class="snav"><button id="prev" type="button">Voltar</button><button id="next" class="nx" type="button">Próximo</button></div>
+</section>
+
+<style>
+.al{margin:0 0 14px;padding:0;list-style:none}
+.al li{display:flex;gap:10px;align-items:flex-start;background:var(--redt);color:var(--ink);padding:10px 12px;margin-bottom:8px;border-radius:14px;font-size:14.5px;line-height:1.4}
+.al li::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.ty{background:var(--card);border-radius:18px;padding:16px 16px 10px;margin-bottom:12px;border-left:6px solid var(--c)}
+.ty.first{box-shadow:0 0 0 2px var(--c)}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rk{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:2px}
+.th h3{font-size:23px;font-weight:800}
+.low .th h3{font-size:18px}
+.pts{flex:none;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;background:var(--bg);border-radius:999px;padding:3px 10px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.syn{font-size:14px;color:var(--mut);margin:0 0 6px;line-height:1.4}
+.hy{border-top:1px solid var(--line)}
+.hy summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;padding:4px 0}
+.hy summary::-webkit-details-marker{display:none}
+.hy summary b{flex:1;font-size:16px;font-weight:600;line-height:1.25}
+.hy summary .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.hy summary small{flex:none;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13.5px}
+.hy summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px}
+.hy[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.cm{display:inline-block;font-size:11.5px;font-weight:700;color:var(--red);background:var(--redt);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.hb{padding:0 0 12px 34px;font-size:14.5px;line-height:1.45}
+.hb p{margin:0 0 6px}
+.hb .l{display:block;font-size:12.5px;font-weight:600;color:var(--mut)}
+.k{font-weight:700}
+.nt{background:var(--bg);border-radius:10px;padding:8px 10px;color:var(--mut);font-size:14px}
+.tx{border-top:1px solid var(--line)}
+.tx summary{list-style:none;min-height:48px;display:flex;align-items:center;font-weight:600;font-size:14.5px;color:var(--c);cursor:pointer}
+.tx summary::-webkit-details-marker{display:none}
+.tx div{font-size:14.5px;padding-bottom:10px}
+.tx p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.low p{font-size:14px;margin:2px 0 6px}
+.mimh{font-size:20px;font-weight:800;margin:22px 0 4px}
+.mims{color:var(--mut);font-size:14px;margin:0 0 10px}
+.cfg{margin-top:20px;color:var(--mut);font-size:14px}
+.cfg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.cfg div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:4px 0 8px}
+.cfg input{width:58px;min-height:44px;padding:0 6px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;text-align:center}
+</style>
+<section class="view pad" id="v-tip" aria-label="Tipos" hidden>
+  <h2 class="vh">Diferencial</h2>
+  <ul class="al" id="al"></ul>
+  <div id="tiers"></div>
+  <div id="mim"></div>
+  <details class="cfg"><summary>Hipóteses por tipo: <span id="cfgS" style="margin-left:6px">5 · 3 · 1 · 0 · 0</span></summary>
+    <div>
+      <label>1º <input type="number" id="t0" min="0" max="10" value="5"></label>
+      <label>2º <input type="number" id="t1" min="0" max="10" value="3"></label>
+      <label>3º <input type="number" id="t2" min="0" max="10" value="1"></label>
+      <label>4º <input type="number" id="t3" min="0" max="10" value="0"></label>
+      <label>5º <input type="number" id="t4" min="0" max="10" value="0"></label>
+    </div>
+  </details>
+</section>
+
+<style>
+.ind{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.ind label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.ind textarea{width:100%;min-height:96px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;line-height:1.4;resize:vertical}
+.eg{background:var(--card);border-radius:18px;padding:6px 14px 4px;margin-bottom:12px}
+.eg h3{font-size:19px;font-weight:800;padding:10px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+.eg h3 small{font-size:13px;font-weight:600;color:var(--mut)}
+.er{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.er:first-of-type{border-top:0}
+.er input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--emd)}
+.er b{display:block;font-size:15.5px;font-weight:600;line-height:1.3}
+.er b.key::after{content:" ★";color:var(--em)}
+.er small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}
+.more{border-top:1px solid var(--line)}
+.more summary{list-style:none;min-height:48px;display:flex;align-items:center;font-weight:600;font-size:14.5px;color:var(--emd);cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.foot{font-size:13px;color:var(--mut);margin-top:18px;line-height:1.45}
+.foot p{margin:0 0 6px}
+.abar,.xa{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:10px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
+.abar[hidden]{display:none}
+.xa{display:none;position:static;background:none;border:0;padding:0;margin:0 0 12px}
+.abar span,.xa span{flex:1;font-weight:600;font-size:14.5px;color:var(--mut)}
+.act{min-height:48px;padding:0 18px;border-radius:14px;border:0;font-weight:700;cursor:pointer;background:var(--em);color:#06120c}
+.act.sh{background:var(--ink);color:var(--bg)}
+.act:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+#out{width:100%;min-height:180px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:10px;font-size:15px;line-height:1.45;margin-bottom:12px}
+#out[hidden]{display:none}
+</style>
+<section class="view pad" id="v-exa" aria-label="Exames" hidden>
+  <h2 class="vh">Pedido de exames</h2>
+  <div class="xa"><span id="xaN"></span><button class="act" data-copy>Copiar pedido</button></div>
+  <textarea id="out" readonly hidden aria-label="Texto do pedido"></textarea>
+  <div class="ind"><label for="hd">Indicação clínica (vai no topo do pedido)</label><textarea id="hd" rows="2"></textarea></div>
+  <div id="cols"></div>
+  <div class="foot">
+    <p>Marcados: painel básico e exames-chave (★) dos dois tipos mais prováveis. Os complementares ficam recolhidos.</p>
+    <p>Apoio ao raciocínio clínico, não regra validada. Pesos heurísticos, inspirados em razões de verossimilhança aproximadas da literatura; a pontuação ordena e não é probabilidade. Cada tipo soma os achados sindrômicos com metade da pontuação da sua melhor hipótese. PCR e VHS excluídos de propósito.</p>
+  </div>
+</section>
+</main>
+
+<style>
+.live{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px));z-index:30;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.live[hidden]{display:none}
+.live button{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);text-align:left;cursor:pointer}
+.live i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c,var(--em))}
+.live div{flex:1}
+.live b{display:block;font-size:15.5px;line-height:1.25}
+.live small{display:block;font-size:13px;opacity:.75;line-height:1.3}
+.live em{font-style:normal;font-weight:700;font-size:14px;color:var(--em);flex:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;position:relative}
+.tabs svg{width:26px;height:26px;padding:2px 14px;box-sizing:content-box;border-radius:999px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] svg{background:var(--emt);color:var(--emd)}
+.tabs button:focus-visible{outline:3px solid var(--em);outline-offset:-3px}
+.nb{position:absolute;top:5px;left:calc(50% + 12px);background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:18px}
+.nb:empty{display:none}
+</style>
+<div class="live" id="live"><button type="button" id="liveB"><i></i><div><b id="lvT">Marque os achados</b><small id="lvS">O tipo mais provável aparece aqui</small></div><em>Ver</em></button></div>
+<div class="abar" id="abar" hidden><span id="abN"></span><button class="act sh" id="shr" hidden>Compartilhar</button><button class="act" data-copy>Copiar</button></div>
+<nav class="tabs" aria-label="Seções">
+  <button data-v="ach" aria-current="page"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Achados<span class="nb" id="nb"></span></button>
+  <button data-v="tip"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Diferencial</button>
+  <button data-v="exa"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>Exames<span class="nb" id="ne"></span></button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const G=[
+ ['Localização da dor',[['loc_epi','Epigástrio'],['loc_hcd','Hipocôndrio D'],['loc_hce','Hipocôndrio E'],['loc_peri','Periumbilical'],['loc_flancoD','Flanco D'],['loc_flancoE','Flanco E'],['loc_fid','Fossa ilíaca D'],['loc_fie','Fossa ilíaca E'],['loc_hipo','Hipogástrio'],['loc_difusa','Difusa']]],
+ ['Evolução e característica da dor',[['inicio_subito','Início súbito'],['evolucao_progressiva','Piora progressiva em horas/dias'],['piora_subita','Piora súbita / dor que generalizou'],['colica','Em cólica'],['continua','Contínua'],['migracao','Migrou periumbilical → FID'],['irr_dorso','Irradia para o dorso'],['irr_faixa','Em faixa'],['irr_ombro','Irradia para ombro/escápula'],['irr_inguinal','Irradia para virilha/genitália'],['dor_desproporcional','Desproporcional ao exame'],['piora_alimentacao','Pós-prandial / após gordura']]],
+ ['Sintomas',[['febre','Febre ≥ 37,8 °C'],['nauseas_vomitos','Náuseas/vômitos'],['anorexia','Anorexia'],['parada_eliminacao','Parada de flatos e fezes'],['vomitos_fecaloides','Vômitos fecaloides'],['diarreia','Diarreia'],['hematoquezia','Hematoquezia'],['melena_hematemese','Melena/hematêmese'],['ictericia','Icterícia'],['coluria_acolia','Colúria/acolia'],['disuria','Disúria/polaciúria'],['hematuria','Hematúria'],['sangr_vaginal','Sangramento vaginal'],['atraso_menstrual','Atraso menstrual'],['corrimento','Corrimento vaginal'],['sincope','Síncope/pré-síncope'],['dor_toracica_sudorese','Desconforto torácico/sudorese'],['dispneia_tosse','Tosse/dispneia'],['poliuria_polidipsia','Poliúria/polidipsia'],['ivas_recente','IVAS recente']]],
+ ['Exame físico',[['taquicardia','FC > 100'],['hipotensao','PAS < 90 / choque'],['palidez','Palidez / queda de Hb'],['murphy','Murphy +'],['blumberg_localizado','Descompressão dolorosa localizada'],['psoas_rovsing','Rovsing/psoas/obturador +'],['peritonite_difusa','Rigidez difusa / tábua'],['jobert','Perda da macicez hepática (Jobert)'],['distensao','Distensão'],['rha_metalicos','RHA aumentados/metálicos'],['rha_ausentes','RHA ausentes'],['massa_pulsatil','Massa pulsátil'],['hernia_irredutivel','Hérnia dolorosa irredutível'],['giordano','Giordano +'],['mobil_colo','Dor à mobilização do colo'],['cullen_grey','Cullen/Grey Turner'],['globo_vesical','Globo vesical']]],
+ ['Antecedentes',[['hx_litiase_biliar','Colelitíase'],['hx_etilismo','Etilismo'],['hx_cirurgia_abd','Cirurgia abdominal prévia'],['hx_aine_ulcera','Úlcera péptica / AINE'],['hx_diverticulos','Doença diverticular'],['hx_dii','DII'],['hx_litiase_renal','Litíase renal'],['hx_dm','Diabetes'],['hx_fa_embolia','FA / fonte embólica'],['hx_aterosclerose','Aterosclerose / DAC / tabagismo'],['hx_trombose','Trombofilia / TVP / ACO'],['hx_anticoag','Uso de anticoagulante'],['hx_hepatopatia','Cirrose / hepatite B / adenoma hepático'],['hx_falciforme','Doença falciforme'],['hx_dip_diu','DIP prévia / DIU / IST'],['hx_hernia','Hérnia conhecida'],['hx_constipacao_cronica','Constipação crônica / acamado'],['hx_perda_peso','Emagrecimento / mudança do hábito intestinal'],['hx_ingestao_ce','Ingestão de corpo estranho / espinha'],['hx_procedimento','Endoscopia, colonoscopia ou cirurgia recente'],['trauma','Trauma abdominal recente'],['hx_hpb_retencao','Prostatismo / anticolinérgicos'],['hx_contato_gastro','Contactantes com quadro igual']]]
+];
+const LAB={};G.forEach(g=>g[1].forEach(([i,t])=>LAB[i]=t));
+
+const EX={
+ HMG:['Hemograma completo','L'],BHCG:['β-hCG (sérico ou urinário)','L'],EAS:['EAS (urina tipo 1)','L'],URO:['Urocultura com antibiograma','L'],
+ LIP:['Lipase (amilase se indisponível)','L'],HEP:['Bilirrubinas totais e frações, FA e GGT','L'],TGO:['TGO e TGP','L'],UC:['Ureia e creatinina','L'],
+ ELET:['Sódio, potássio, cálcio e magnésio','L'],GLI:['Glicemia','L'],LAC:['Gasometria com lactato','L'],COAG:['Coagulograma (TP/INR, TTPa)','L'],
+ TIPO:['Tipagem ABO/Rh e prova cruzada','L'],TROP:['Troponina','L'],CET:['Cetonemia (β-hidroxibutirato) ou cetonúria','L'],HEMOC:['Hemoculturas (2 pares)','L'],
+ TRIG:['Triglicerídeos','L'],DDIM:['D-dímero','L'],SORO:['Anti-HAV IgM, HBsAg, anti-HBc IgM, anti-HCV','L'],IST:['Testes rápidos HIV, sífilis, hepatites B e C','L'],
+ NAAT:['Biologia molecular para clamídia e gonococo','L'],ALB:['Albumina','L'],COPRO:['Coprocultura e leucócitos fecais','L'],CDIF:['Toxina A/B do C. difficile','L'],
+ CALPRO:['Calprotectina fecal','L'],HPY:['Pesquisa de H. pylori','L'],AFP:['Alfafetoproteína','L'],RETIC:['Reticulócitos, LDH e bilirrubina indireta','L'],
+ USG:['USG de abdome total','I'],USGTV:['USG transvaginal','I'],DOPOV:['USG transvaginal com Doppler ovariano','I'],USGR:['USG de rins e vias urinárias (com resíduo vesical)','I'],
+ USGP:['USG de parede abdominal / região inguinal','I'],FAST:['FAST / USG à beira-leito (líquido livre, aorta)','I'],TCC:['TC de abdome e pelve com contraste IV','I'],
+ TCS:['TC de abdome sem contraste (protocolo litíase)','I'],ANGIO:['Angio-TC de abdome (arterial e portal)','I'],RXA:['Rotina de abdome agudo (tórax PA + abdome em pé e deitado)','I'],
+ RXT:['RX de tórax PA em ortostase','I'],CRM:['Colangio-RM','I'],
+ ECG:['ECG de 12 derivações','O'],EDA:['Endoscopia digestiva alta (eletiva)','O'],COLONO:['Colonoscopia','O'],RETO:['Retossigmoidoscopia flexível','O'],
+ GINE:['Exame especular + toque bimanual','O'],TR:['Toque retal','O'],SVD:['Sondagem vesical de alívio','O']
+};
+
+const TYPES=[
+ {id:'inf',n:'Inflamatório',p:2,w:{evolucao_progressiva:2,febre:2.5,continua:1.5,blumberg_localizado:2.5,anorexia:1,murphy:2,psoas_rovsing:2,mobil_colo:1.5,loc_fid:1,loc_fie:1,loc_hcd:1,peritonite_difusa:.5,inicio_subito:-1.5,distensao:-.5,parada_eliminacao:-1,hipotensao:-.5,palidez:-1,dor_desproporcional:-1},ex:'HMG USG TCC',k:'USG TCC',nt:'Instalação progressiva, febre, dor que localiza com irritação peritoneal local. Imagem dirigida pela topografia: USG no andar superior e na mulher jovem, TC no adulto com dor em fossa ilíaca.'},
+ {id:'obs',n:'Obstrutivo',p:1,w:{parada_eliminacao:4,distensao:3.5,colica:2,nauseas_vomitos:1.5,vomitos_fecaloides:3,rha_metalicos:3,hx_cirurgia_abd:1.5,hernia_irredutivel:3,hx_constipacao_cronica:1,evolucao_progressiva:.5,febre:-1,inicio_subito:-.5,diarreia:-1.5,peritonite_difusa:-.5},ex:'RXA TCC ELET UC LAC',k:'RXA TCC',nt:'Cólica, vômitos, distensão e parada de eliminação. Obstrução alta: vômito precoce e pouca distensão; baixa: distensão precoce e vômito tardio. Sofrimento de alça: dor contínua, febre, taquicardia, lactato alto, peritonite.'},
+ {id:'per',n:'Perfurativo',p:0,w:{inicio_subito:3.5,piora_subita:3,peritonite_difusa:4,jobert:5,rha_ausentes:2,loc_difusa:2,hx_aine_ulcera:2,hx_procedimento:2,hx_ingestao_ce:2,taquicardia:1,irr_ombro:1,colica:-2,diarreia:-1,evolucao_progressiva:-.5},ex:'RXT RXA TCC LAC TIPO',k:'RXT TCC',nt:'Dor súbita e intensa que generaliza, abdome em tábua, Jobert. Pneumoperitônio no RX de tórax em ortostase (~75%); TC é mais sensível e mostra o sítio. Antibiótico e cirurgia.'},
+ {id:'hem',n:'Hemorrágico',p:-.5,w:{hipotensao:4,sincope:3.5,palidez:3,taquicardia:1.5,inicio_subito:2.5,irr_ombro:1.5,atraso_menstrual:2,sangr_vaginal:1.5,massa_pulsatil:3,hx_anticoag:2,trauma:2.5,cullen_grey:2,distensao:.5,peritonite_difusa:.5,febre:-2,evolucao_progressiva:-1,colica:-.5},ex:'HMG TIPO COAG FAST TCC',k:'HMG TIPO FAST',nt:'Dor súbita com hipovolemia (síncope, palidez, taquicardia, hipotensão). Instável: reanimação, FAST e centro cirúrgico. Estável: TC/angio-TC. β-hCG em toda mulher em idade fértil.'},
+ {id:'vas',n:'Vascular (isquêmico)',p:-1,age:[[60,120,1.5],[0,44,-2]],w:{dor_desproporcional:5,hx_fa_embolia:3,hx_aterosclerose:1.5,hx_trombose:2,inicio_subito:1.5,hematoquezia:2,diarreia:.5,hipotensao:.5,febre:-1,ictericia:-2,colica:-.5},ex:'ANGIO LAC DDIM ECG COAG',k:'ANGIO LAC',nt:'Dor desproporcional ao exame em idoso com cardiopatia ou vasculopatia. Angio-TC sem atraso. Lactato sobe tarde; D-dímero normal torna improvável.'}
+];
+
+const D=[
+// INFLAMATÓRIO
+ {t:'inf',n:'Apendicite aguda',p:3,age:[[10,30,1.5],[0,4,-1],[61,120,-1]],w:{loc_fid:4,loc_peri:1.5,migracao:5,anorexia:2,nauseas_vomitos:1,febre:1,blumberg_localizado:2.5,psoas_rovsing:3,continua:1,taquicardia:.5,loc_epi:.5,colica:-1,diarreia:-1,disuria:-.5,hematuria:-1,giordano:-1,loc_hcd:-1,loc_hce:-2,loc_fie:-2,irr_dorso:-1,irr_inguinal:-1,parada_eliminacao:-.5},ex:'HMG EAS USG TCC',k:'TCC USG',nt:'Adulto: TC com contraste. Criança, gestante e mulher jovem: USG primeiro. Alvarado/AIR ajudam a estratificar.'},
+ {t:'inf',n:'Colecistite aguda',p:2,age:[[30,75,1],[0,19,-2]],w:{loc_hcd:4,loc_epi:1.5,murphy:5,febre:2,nauseas_vomitos:1,hx_litiase_biliar:3,piora_alimentacao:1.5,irr_ombro:1.5,continua:1.5,ictericia:.5,taquicardia:.5,loc_fid:-2,loc_fie:-2,loc_hipo:-2,diarreia:-1,disuria:-1},ex:'HMG HEP TGO LIP USG HEMOC',k:'USG',nt:'Tokyo 2018: sinal local + sistêmico + imagem. Icterícia importante sugere coledocolitíase ou Mirizzi.'},
+ {t:'inf',n:'Pancreatite aguda',p:1.5,w:{loc_epi:4,irr_faixa:4,irr_dorso:2.5,hx_etilismo:3,hx_litiase_biliar:2,nauseas_vomitos:2,continua:1.5,piora_alimentacao:1,cullen_grey:3,taquicardia:.5,hipotensao:.5,febre:.5,loc_hce:1,loc_hcd:.5,loc_fid:-2,loc_hipo:-2,diarreia:-1,colica:-1},ex:'LIP HMG HEP TGO UC ELET TRIG GLI LAC USG TCC',k:'LIP USG',nt:'Atlanta: 2 de 3 (dor típica, lipase ≥ 3× LSN, imagem). TC não serve para diagnóstico típico; fazer após 72 h se piora ou suspeita de necrose. USG para etiologia biliar.'},
+ {t:'inf',n:'Diverticulite aguda',p:1.5,age:[[0,39,-2],[50,120,1]],w:{loc_fie:4.5,loc_hipo:1.5,febre:2,hx_diverticulos:3,continua:1.5,blumberg_localizado:1.5,parada_eliminacao:.5,disuria:.5,loc_fid:.5,taquicardia:.5,loc_hcd:-2,loc_epi:-1.5,migracao:-2,irr_dorso:-1},ex:'HMG EAS UC TCC COLONO',k:'TCC',nt:'TC confirma e classifica (Hinchey / WSES). Colonoscopia 6–8 semanas depois se complicada ou sem avaliação prévia.'},
+ {t:'inf',n:'Colangite aguda',p:0,cm:1,age:[[50,120,1]],w:{febre:3,ictericia:4,loc_hcd:3,coluria_acolia:2.5,hx_litiase_biliar:2,hipotensao:1.5,taquicardia:1,loc_epi:.5,loc_fid:-2,loc_hipo:-2,diarreia:-1},ex:'HMG HEP TGO LIP UC COAG HEMOC LAC USG CRM',k:'HEP HEMOC USG',nt:'Charcot (febre, icterícia, dor) e Reynolds (+ choque e confusão). CPRE é terapêutica; drenagem conforme gravidade (Tokyo).'},
+ {t:'inf',n:'DIP / abscesso tubo-ovariano',sx:'F',p:.3,age:[[15,45,1],[56,120,-2]],w:{mobil_colo:5,corrimento:3.5,febre:2,loc_hipo:3,loc_fid:1,loc_fie:1,hx_dip_diu:2,disuria:.5,sangr_vaginal:.5,loc_hcd:.5,atraso_menstrual:-1,inicio_subito:-1.5,migracao:-2,loc_epi:-2},ex:'BHCG GINE NAAT IST EAS HMG USGTV',k:'BHCG GINE USGTV',nt:'Critério mínimo (CDC): dor à mobilização do colo, uterina ou anexial. USG-TV para abscesso tubo-ovariano. Fitz-Hugh-Curtis dá dor em HCD.'},
+ {t:'inf',n:'Abscesso hepático',p:-.5,w:{febre:3,loc_hcd:3,continua:1,hx_dm:1,hx_etilismo:.5,ictericia:.5,evolucao_progressiva:1,taquicardia:.5,colica:-1,loc_fid:-1.5,loc_hipo:-1.5},ex:'HMG HEP TGO USG TCC HEMOC',k:'USG TCC',nt:'Piogênico (biliar, portal) ou amebiano. Drenagem percutânea se grande ou sem resposta ao antibiótico.'},
+ {t:'inf',n:'Adenite mesentérica',p:-.5,age:[[0,14,2],[15,25,.5],[31,120,-4]],w:{ivas_recente:3,loc_fid:2.5,loc_peri:1.5,febre:1.5,diarreia:.5,migracao:-1.5,blumberg_localizado:-1.5,peritonite_difusa:-4},ex:'USG HMG EAS',k:'USG',nt:'Linfonodos mesentéricos aumentados com apêndice normal na USG. Diagnóstico de exclusão de apendicite.'},
+ {t:'inf',n:'DII em atividade / complicada',p:-.5,age:[[15,40,1]],w:{hx_dii:6,diarreia:3,hematoquezia:3,loc_fid:1.5,loc_fie:1,febre:1,hx_perda_peso:1.5,colica:1,inicio_subito:-1.5,parada_eliminacao:-.5},ex:'HMG ELET UC ALB TCC CDIF COPRO CALPRO',k:'TCC',nt:'Buscar abscesso, fístula e estenose. Afastar C. difficile e infecção antes de escalar a imunossupressão.'},
+// OBSTRUTIVO
+ {t:'obs',n:'Bridas / aderências (delgado)',p:1.5,age:[[40,120,.5]],w:{hx_cirurgia_abd:4,colica:2.5,nauseas_vomitos:2,parada_eliminacao:3,distensao:2.5,rha_metalicos:3,vomitos_fecaloides:2.5,loc_peri:1.5,loc_difusa:1,diarreia:-1.5,febre:-.5,loc_hcd:-1,ictericia:-1.5,disuria:-1},ex:'RXA TCC HMG UC ELET LAC',k:'RXA TCC',nt:'Causa nº 1 de obstrução de delgado. Sem sofrimento: SNG, jejum e contraste hidrossolúvel (diagnóstico e terapêutico). Sofrimento: cirurgia.'},
+ {t:'obs',n:'Hérnia encarcerada / estrangulada',p:.5,cm:1,w:{hernia_irredutivel:7,hx_hernia:3,colica:1,parada_eliminacao:2,nauseas_vomitos:1.5,distensao:1.5,rha_metalicos:1.5,irr_inguinal:1,loc_fid:.5,loc_fie:.5,loc_hipo:.5,ictericia:-2},ex:'USGP TCC RXA HMG LAC UC ELET',k:'USGP',nt:'Diagnóstico clínico: examine regiões inguinais, femorais, umbilical e cicatrizes. Hérnia femoral em mulher idosa costuma passar despercebida. Sem hx de cirurgia, é a 1ª causa de obstrução de delgado.'},
+ {t:'obs',n:'Neoplasia colorretal obstrutiva',p:0,age:[[60,120,2],[0,39,-3]],w:{hx_perda_peso:4,parada_eliminacao:3,distensao:3,hematoquezia:2,colica:1,loc_fie:1,loc_hipo:.5,hx_constipacao_cronica:.5,inicio_subito:-2,febre:-1},ex:'TCC RXA HMG ELET UC COLONO',k:'TCC',nt:'Causa nº 1 de obstrução colônica. Válvula ileocecal competente gera alça fechada: ceco > 10–12 cm tem risco de perfuração.'},
+ {t:'obs',n:'Volvo de sigmoide',p:-.5,age:[[65,120,2],[0,49,-3]],w:{distensao:4.5,parada_eliminacao:3.5,hx_constipacao_cronica:4,colica:1.5,loc_fie:1,loc_difusa:1,rha_metalicos:1,febre:-1,ictericia:-2,diarreia:-2},ex:'RXA TCC HMG ELET UC LAC RETO',k:'RXA',nt:'RX: grão de café / U invertido. Sem isquemia ou peritonite: descompressão endoscópica e depois sigmoidectomia eletiva. No Brasil, pensar em megacólon chagásico.'},
+ {t:'obs',n:'Fecaloma / impactação fecal',p:.5,age:[[70,120,1]],w:{hx_constipacao_cronica:4,parada_eliminacao:1.5,distensao:1,colica:1,loc_fie:1.5,loc_hipo:1,febre:-2,vomitos_fecaloides:-1,peritonite_difusa:-4,inicio_subito:-1.5,taquicardia:-1},ex:'TR RXA',k:'TR',nt:'Toque retal resolve o diagnóstico. Diarreia paradoxal em idoso acamado pode ser fecaloma.'},
+ {t:'obs',n:'Íleo biliar',p:-1.5,age:[[65,120,2],[0,49,-2]],sm:{F:.5},w:{hx_litiase_biliar:3,nauseas_vomitos:2,colica:1.5,parada_eliminacao:2,distensao:1.5,rha_metalicos:1,loc_peri:.5},ex:'RXA TCC HMG ELET UC HEP',k:'TCC',nt:'Tríade de Rigler: pneumobilia, obstrução de delgado e cálculo ectópico (TC). Idosa com colelitíase e obstrução sem cirurgia prévia.'},
+ {t:'obs',n:'Volvo de ceco',p:-1.5,age:[[30,65,.5]],w:{distensao:3,parada_eliminacao:3,colica:2,nauseas_vomitos:2,loc_fid:1.5,loc_peri:1,hx_cirurgia_abd:1},ex:'RXA TCC HMG ELET UC LAC',k:'TCC',nt:'Ceco distendido deslocado para o quadrante superior esquerdo. Tratamento cirúrgico; a colonoscopia raramente resolve.'},
+ {t:'obs',n:'Intussuscepção',p:-1.5,age:[[0,3,3.5],[4,17,-.5],[18,120,-1]],w:{colica:3,hematoquezia:3,nauseas_vomitos:1.5,loc_fid:1,hx_perda_peso:1,parada_eliminacao:1},ex:'USG TCC HMG',k:'USG TCC',nt:'Lactente: cólica intermitente, fezes em geleia de framboesa, massa em salsicha; USG mostra o alvo. Adulto: quase sempre há lesão cabeça (tumor), TC.'},
+// PERFURATIVO
+ {t:'per',n:'Úlcera péptica perfurada',p:1,cm:1,age:[[40,120,.5]],w:{inicio_subito:3,loc_epi:3,peritonite_difusa:2.5,jobert:2.5,hx_aine_ulcera:3.5,irr_ombro:1,taquicardia:.5,loc_difusa:1,rha_ausentes:.5,colica:-2,diarreia:-2,disuria:-1,loc_fie:-1},ex:'RXT RXA TCC HMG LIP UC ELET LAC TIPO COAG',k:'RXT TCC',nt:'Causa mais comum de pneumoperitônio. Lipase para diferenciar de pancreatite. Escore PULP/Boey para risco.'},
+ {t:'per',n:'Diverticulite perfurada',p:.3,cm:1,age:[[50,120,1],[0,39,-2]],w:{loc_fie:3,hx_diverticulos:3,febre:2,piora_subita:2.5,peritonite_difusa:2,jobert:1,loc_difusa:1,loc_hipo:1,taquicardia:.5,loc_epi:-1.5,loc_hcd:-1.5},ex:'HMG UC LAC TCC TIPO',k:'TCC',nt:'Hinchey III/IV: cirurgia (Hartmann ou ressecção com anastomose ± ostomia). Hinchey Ib/II com abscesso > 3–4 cm: drenagem percutânea.'},
+ {t:'per',n:'Apendicite perfurada',p:.5,age:[[0,10,1],[61,120,1]],w:{loc_fid:3,migracao:3,febre:2,piora_subita:2.5,peritonite_difusa:1.5,anorexia:1,psoas_rovsing:1.5,evolucao_progressiva:1,taquicardia:.5,loc_fie:-1.5,loc_epi:-1},ex:'HMG EAS USG TCC LAC',k:'TCC',nt:'Mais frequente nos extremos de idade e após 48 h de evolução. Plastrão bloqueado: antibiótico e drenagem; peritonite difusa: cirurgia.'},
+ {t:'per',n:'Neoplasia perfurada / ceco diastático',p:-.5,age:[[60,120,2],[0,39,-3]],w:{hx_perda_peso:3.5,distensao:2.5,parada_eliminacao:2.5,piora_subita:2.5,peritonite_difusa:1.5,jobert:1,hematoquezia:1,loc_fid:.5},ex:'TCC RXA HMG ELET UC LAC TIPO',k:'TCC',nt:'Perfuração no tumor ou no ceco a montante (alça fechada). Tratar como peritonite fecal.'},
+ {t:'per',n:'Perfuração por corpo estranho',p:-1.5,w:{hx_ingestao_ce:7,continua:1,febre:1,evolucao_progressiva:.5,blumberg_localizado:1},ex:'TCC RXA HMG',k:'TCC',nt:'Espinha de peixe e palito não aparecem no RX: TC. Locais típicos: íleo terminal, retossigmoide, antro (pode migrar para o fígado).'},
+ {t:'per',n:'Perfuração iatrogênica',p:-1.5,w:{hx_procedimento:7,piora_subita:1,peritonite_difusa:1,jobert:1,distensao:1,febre:.5,taquicardia:.5},ex:'RXT TCC HMG LAC',k:'TCC',nt:'Pós-colonoscopia (polipectomia), CPRE (retroperitoneal) ou deiscência pós-operatória. Pequena e contida pode ter conduta conservadora.'},
+ {t:'per',n:'Megacólon tóxico / perfuração em DII',p:-1.5,w:{hx_dii:5,distensao:3,febre:2,diarreia:2,hematoquezia:2,taquicardia:1.5,peritonite_difusa:1},ex:'RXA TCC HMG ELET ALB LAC CDIF',k:'RXA TCC',nt:'Cólon transverso > 6 cm com toxicidade sistêmica. Também em colite por C. difficile.'},
+// HEMORRÁGICO
+ {t:'hem',n:'Gravidez ectópica rota',sx:'F',fert:1,p:1,cm:1,w:{atraso_menstrual:4,sangr_vaginal:3,loc_hipo:2.5,loc_fid:1.5,loc_fie:1.5,sincope:1.5,hipotensao:1.5,irr_ombro:1,mobil_colo:1.5,inicio_subito:1,hx_dip_diu:2,peritonite_difusa:.5,taquicardia:.5,febre:-2,disuria:-1,loc_epi:-2,loc_hcd:-1.5,ictericia:-3},ex:'BHCG USGTV HMG TIPO FAST COAG',k:'BHCG USGTV',nt:'β-hCG positivo sem gestação tópica na USG-TV (zona discriminatória ~3.500 mUI/mL) = ectópica até prova em contrário. Instável: FAST e cirurgia.'},
+ {t:'hem',n:'AAA roto',p:-1,cm:1,age:[[65,120,2.5],[50,64,.5],[0,49,-5]],sm:{M:1},w:{massa_pulsatil:6,hipotensao:2,sincope:1.5,irr_dorso:3,irr_inguinal:1,inicio_subito:1.5,hx_aterosclerose:2,loc_flancoE:1.5,loc_peri:1,loc_difusa:.5,taquicardia:.5,febre:-2,diarreia:-2,ictericia:-2,disuria:-1},ex:'FAST ANGIO TIPO HMG COAG UC LAC ECG',k:'FAST ANGIO TIPO',nt:'Instável: USG à beira-leito e centro cirúrgico, sem TC. Estável: angio-TC. Imita cólica renal no idoso.'},
+ {t:'hem',n:'Cisto ovariano hemorrágico roto',sx:'F',fert:1,p:.5,w:{inicio_subito:1.5,loc_hipo:1.5,loc_fid:2,loc_fie:2,irr_ombro:.5,sincope:.5,hipotensao:.5,febre:-2,atraso_menstrual:-1,diarreia:-1,disuria:-1,loc_epi:-2},ex:'BHCG USGTV HMG COAG TIPO',k:'BHCG USGTV',nt:'Fase lútea, após coito ou esforço. Hemoperitônio volumoso ou instabilidade: cirurgia.'},
+ {t:'hem',n:'Ruptura esplênica',p:-1,cm:1,w:{trauma:5,loc_hce:3,irr_ombro:1.5,hx_anticoag:1.5,palidez:1,hipotensao:1,taquicardia:.5,febre:-1},ex:'FAST TCC TIPO HMG COAG',k:'FAST TCC',nt:'Sinal de Kehr (dor no ombro E). Espontânea em mononucleose, malária, leucemia e anticoagulados.'},
+ {t:'hem',n:'Ruptura de tumor hepático (adenoma / CHC)',p:-1.5,w:{hx_hepatopatia:4,loc_hcd:3,inicio_subito:1.5,hipotensao:1,palidez:1,taquicardia:.5},ex:'FAST TCC TIPO HMG COAG TGO HEP AFP',k:'TCC',nt:'TC multifásica. Adenoma em mulher com anticoncepcional; CHC em cirrótico ou hepatite B. Embolização arterial costuma ser a 1ª conduta.'},
+ {t:'hem',n:'Hematoma retroperitoneal / bainha do reto',p:-1.5,w:{hx_anticoag:5,palidez:1.5,loc_flancoD:1,loc_flancoE:1,loc_hipo:1,irr_dorso:1,cullen_grey:2,hipotensao:.5},ex:'TCC HMG COAG TIPO',k:'TCC COAG',nt:'Massa dolorosa na parede que não some com a contração do reto (Fothergill). Reverter anticoagulação.'},
+ {t:'hem',n:'Aneurisma roto de artéria visceral',p:-2,sm:{F:.5},w:{loc_hce:1.5,loc_epi:1,inicio_subito:1.5,hipotensao:1.5,sincope:1,irr_ombro:.5,hx_hepatopatia:1},ex:'ANGIO FAST TIPO HMG',k:'ANGIO',nt:'Artéria esplênica é a mais comum: gestante no 3º trimestre, hipertensão portal. Rotura em dois tempos.'},
+// VASCULAR
+ {t:'vas',n:'Embolia mesentérica (AMS)',p:0,cm:1,age:[[70,120,2],[50,69,.5],[0,49,-3]],w:{hx_fa_embolia:5,inicio_subito:2.5,dor_desproporcional:3,nauseas_vomitos:1,diarreia:1,loc_peri:1.5,loc_difusa:1,hematoquezia:1,hx_aterosclerose:.5,febre:-.5,ictericia:-2,murphy:-2},ex:'ANGIO LAC DDIM ECG HMG UC ELET COAG',k:'ANGIO LAC',nt:'~50% das isquemias mesentéricas. Esvaziamento intestinal súbito (vômito, diarreia). Revascularização e avaliação da viabilidade.'},
+ {t:'vas',n:'Trombose arterial mesentérica',p:-.5,cm:1,age:[[65,120,1.5],[0,49,-3]],w:{hx_aterosclerose:3,dor_desproporcional:3,piora_alimentacao:2,hx_perda_peso:2,loc_peri:1,hx_dm:.5,inicio_subito:.5},ex:'ANGIO LAC DDIM HMG UC ELET COAG',k:'ANGIO LAC',nt:'Angina intestinal prévia (dor pós-prandial, medo de comer, emagrecimento). Placa na origem da AMS.'},
+ {t:'vas',n:'Trombose venosa mesentérica',p:-1,age:[[30,60,.5]],w:{hx_trombose:5,hx_hepatopatia:1.5,dor_desproporcional:1.5,evolucao_progressiva:2,nauseas_vomitos:1,hematoquezia:1,inicio_subito:-1},ex:'ANGIO DDIM COAG HMG LAC',k:'ANGIO',nt:'Evolução insidiosa. Trombofilia, anticoncepcional, cirrose, neoplasia, pancreatite. Anticoagulação plena.'},
+ {t:'vas',n:'Isquemia não oclusiva (NOMI)',p:-1.5,age:[[70,120,1.5]],w:{hipotensao:3,hx_aterosclerose:1,dor_desproporcional:1.5,distensao:1,taquicardia:.5},ex:'ANGIO LAC HMG UC ELET',k:'ANGIO LAC',nt:'Baixo débito: choque, ICC grave, diálise, vasopressor, digoxina. Paciente de UTI que piora sem explicação.'},
+ {t:'vas',n:'Colite isquêmica',p:.5,age:[[60,120,2],[0,39,-2]],w:{hematoquezia:4,loc_fie:2.5,colica:1.5,diarreia:2,hx_aterosclerose:1.5,inicio_subito:1,dor_desproporcional:-1,febre:-.5},ex:'TCC HMG LAC ELET UC COLONO',k:'TCC COLONO',nt:'A isquemia intestinal mais comum. Dor leve seguida de sangramento em até 24 h. Colite direita isolada sugere isquemia mesentérica.'},
+ {t:'vas',n:'Torção ovariana',sx:'F',p:-.5,cm:1,age:[[61,120,-1.5]],w:{inicio_subito:3.5,nauseas_vomitos:2.5,loc_fid:2,loc_fie:2,loc_hipo:1.5,colica:.5,mobil_colo:.5,febre:-.5,diarreia:-1.5,disuria:-1,sangr_vaginal:-.5},ex:'BHCG DOPOV HMG',k:'DOPOV',nt:'Doppler com fluxo preservado não exclui torção. Ovário aumentado com massa é o achado mais útil. Laparoscopia se houver suspeita.'},
+ {t:'vas',n:'Infarto esplênico',p:-1.5,w:{hx_falciforme:4,hx_fa_embolia:2.5,loc_hce:4,febre:1,irr_ombro:1},ex:'TCC USG HMG ECG',k:'TCC',nt:'Embolia (FA, endocardite) ou doença falciforme. Investigar fonte embólica (eco).'},
+// CLÍNICAS / EXTRA-ABDOMINAIS
+ {t:'cli',n:'Cólica renal / ureterolitíase',p:2,age:[[20,60,.5]],w:{loc_flancoD:3,loc_flancoE:3,colica:3,irr_inguinal:4,hematuria:3.5,giordano:2,hx_litiase_renal:3,nauseas_vomitos:1,inicio_subito:1.5,disuria:.5,loc_fid:.5,loc_fie:.5,febre:-1,peritonite_difusa:-4,blumberg_localizado:-2.5,murphy:-2,diarreia:-1.5,anorexia:-.5,loc_epi:-1.5},ex:'EAS UC HMG TCS USGR',k:'EAS TCS',nt:'TC sem contraste baixa dose; USG em gestante, jovem ou recorrente. Febre com obstrução é urgência (desobstrução).'},
+ {t:'cli',n:'Pielonefrite aguda',p:1,sm:{F:1},w:{febre:3.5,giordano:3.5,loc_flancoD:2.5,loc_flancoE:2.5,disuria:2.5,nauseas_vomitos:1,hematuria:.5,taquicardia:.5,continua:.5,irr_inguinal:-.5,peritonite_difusa:-3,murphy:-1.5,diarreia:-1,loc_epi:-1},ex:'EAS URO HMG UC HEMOC USGR',k:'EAS URO',nt:'Imagem se sepse, suspeita de obstrução ou sem melhora em 48–72 h.'},
+ {t:'cli',n:'Cólica biliar',p:2,w:{loc_hcd:3,loc_epi:2,colica:2,piora_alimentacao:2.5,hx_litiase_biliar:3,nauseas_vomitos:1,febre:-2.5,murphy:-1,ictericia:-1,taquicardia:-1,peritonite_difusa:-3,blumberg_localizado:-1.5,loc_fid:-2,loc_hipo:-2},ex:'HEP TGO LIP USG',k:'USG',nt:'Passa em até 6 h. Se persistir, febre ou Murphy: colecistite.'},
+ {t:'cli',n:'Coledocolitíase',p:.5,w:{ictericia:3.5,coluria_acolia:3,loc_hcd:2,loc_epi:1.5,hx_litiase_biliar:2.5,colica:1,febre:-1.5,loc_fid:-2,loc_hipo:-2},ex:'HEP TGO LIP USG CRM',k:'HEP USG CRM',nt:'Risco ASGE: colédoco dilatado + bilirrubina alta indica CPRE; intermediário, colangio-RM.'},
+ {t:'cli',n:'Doença péptica não complicada',p:1.5,w:{loc_epi:3.5,hx_aine_ulcera:2.5,piora_alimentacao:1,nauseas_vomitos:.5,melena_hematemese:2,hx_etilismo:.5,inicio_subito:-2,peritonite_difusa:-4,jobert:-4,febre:-2,blumberg_localizado:-2,loc_fid:-3,loc_hipo:-3,loc_fie:-2,taquicardia:-.5},ex:'HMG LIP ECG TROP EDA HPY',k:'EDA',nt:'Exclusão: afastar SCA, pancreatite e perfuração antes.'},
+ {t:'cli',n:'Gastroenterite aguda',p:2.5,w:{diarreia:5,nauseas_vomitos:2.5,colica:2,loc_difusa:1.5,loc_peri:1,hx_contato_gastro:3,febre:.5,peritonite_difusa:-5,blumberg_localizado:-3,migracao:-3,parada_eliminacao:-3,murphy:-2.5,psoas_rovsing:-2.5,inicio_subito:-1,loc_fid:-1,ictericia:-2},ex:'HMG UC ELET COPRO',k:'',nt:'Diagnóstico de exclusão. Apendicite pélvica e isquemia mesentérica também dão diarreia.'},
+ {t:'cli',n:'IAM de parede inferior',p:-.5,cm:1,age:[[0,34,-3],[50,120,1.5]],sm:{M:.5},w:{loc_epi:3,dor_toracica_sudorese:5,hx_aterosclerose:3,hx_dm:1,nauseas_vomitos:1,dispneia_tosse:1,hipotensao:1,sincope:1,peritonite_difusa:-4,blumberg_localizado:-3,murphy:-1,diarreia:-1.5,febre:-1.5,loc_fid:-3,loc_fie:-3,loc_hipo:-3,loc_flancoD:-2,loc_flancoE:-2,colica:-1,ictericia:-2},ex:'ECG TROP RXT',k:'ECG TROP',nt:'Diabético, idoso e mulher têm mais apresentação atípica. ECG em até 10 minutos.'},
+ {t:'cli',n:'Pneumonia de base',p:0,w:{febre:2.5,dispneia_tosse:5,loc_hcd:1,loc_hce:1,loc_epi:.5,taquicardia:.5,peritonite_difusa:-3,blumberg_localizado:-1.5,murphy:-1,loc_fid:-1.5,loc_fie:-1.5,loc_hipo:-3,disuria:-1},ex:'RXT HMG UC LAC',k:'RXT',nt:'Causa clássica de dor abdominal alta em criança.'},
+ {t:'cli',n:'Cetoacidose diabética',p:-.5,w:{poliuria_polidipsia:4,hx_dm:4,nauseas_vomitos:2,loc_difusa:1.5,loc_epi:1,taquicardia:1,dispneia_tosse:1,hipotensao:.5,peritonite_difusa:-3,blumberg_localizado:-2.5,murphy:-2,loc_fid:-1.5,irr_inguinal:-2},ex:'GLI LAC CET ELET UC EAS HMG',k:'GLI LAC CET',nt:'A dor melhora com a correção da acidose; se persistir, procurar o precipitante abdominal.'},
+ {t:'cli',n:'Crise vaso-oclusiva falciforme',p:-1,w:{hx_falciforme:6,loc_difusa:1,febre:.5,palidez:.5,ictericia:.5},ex:'HMG RETIC USG TCC',k:'HMG RETIC',nt:'Diagnóstico de exclusão no falcêmico: afastar colecistite, sequestro e infarto esplênico, apendicite.'},
+ {t:'cli',n:'Hepatite aguda',p:-.5,w:{ictericia:3,coluria_acolia:2,loc_hcd:2.5,nauseas_vomitos:1,febre:.5,anorexia:1,hx_etilismo:1.5,murphy:-.5,colica:-1,peritonite_difusa:-3,inicio_subito:-1.5},ex:'TGO HEP COAG SORO USG',k:'TGO SORO',nt:'Transaminases > 1.000: viral, tóxica (paracetamol) ou isquêmica. INR alargado: gravidade.'},
+ {t:'cli',n:'Retenção urinária aguda',p:-.5,age:[[60,120,1.5],[0,39,-2]],sm:{M:1},w:{globo_vesical:7,loc_hipo:3,hx_hpb_retencao:4,disuria:1,febre:-1,diarreia:-1},ex:'SVD USGR EAS UC',k:'SVD USGR',nt:'A sondagem é diagnóstica e terapêutica.'},
+ {t:'cli',n:'Cistite',p:1,sm:{F:1.5,M:-1},w:{disuria:4,loc_hipo:3,hematuria:1,febre:-2.5,giordano:-2,peritonite_difusa:-4,blumberg_localizado:-2,loc_epi:-2,loc_hcd:-2},ex:'EAS URO',k:'EAS',nt:'Raramente explica abdome agudo verdadeiro.'}
+];
+const RK=['Mais provável','2º mais provável','Intermediário','Pouco provável','Menos provável'];
+const TW=[5,3,2,1,1];
+const TC={inf:'var(--inf)',obs:'var(--obs)',per:'var(--per)',hem:'var(--hem)',vas:'var(--vas)'};
+const FEM=new Set(['sangr_vaginal','atraso_menstrual','corrimento','mobil_colo']);
+const MAP=[['loc_hcd','Hipocôndrio D'],['loc_epi','Epigástrio'],['loc_hce','Hipocôndrio E'],['loc_flancoD','Flanco D'],['loc_peri','Periumbilical'],['loc_flancoE','Flanco E'],['loc_fid','Fossa ilíaca D'],['loc_hipo','Hipogástrio'],['loc_fie','Fossa ilíaca E']];
+const STEPS=[
+ {t:'Paciente',h:'Idade e sexo ajustam as hipóteses (AAA, ectópica, adenite, volvo).'},
+ {t:'Onde dói',h:'Toque nas regiões. O desenho está na visão do examinador: a direita do paciente fica à esquerda da tela.',g:[['Irradiação',['irr_dorso','irr_faixa','irr_ombro','irr_inguinal']]]},
+ {t:'A dor',h:'Como começou, como evoluiu e como é.',g:[['Início e evolução',['inicio_subito','evolucao_progressiva','piora_subita']],['Característica',['colica','continua','migracao','dor_desproporcional','piora_alimentacao']]]},
+ {t:'Sintomas',h:'Marque só o que está presente.',g:[['Gastrointestinais',['nauseas_vomitos','anorexia','parada_eliminacao','vomitos_fecaloides','diarreia','hematoquezia','melena_hematemese','ictericia','coluria_acolia']],['Urinários e ginecológicos',['disuria','hematuria','sangr_vaginal','atraso_menstrual','corrimento']],['Sistêmicos',['febre','sincope','dor_toracica_sudorese','dispneia_tosse','poliuria_polidipsia','ivas_recente']]]},
+ {t:'Exame físico',h:'Sinais vitais primeiro: instabilidade muda a conduta.',g:[['Sinais vitais',['taquicardia','hipotensao','palidez']],['Peritônio e trânsito',['blumberg_localizado','peritonite_difusa','jobert','distensao','rha_metalicos','rha_ausentes']],['Sinais específicos',['murphy','psoas_rovsing','giordano','mobil_colo','massa_pulsatil','hernia_irredutivel','cullen_grey','globo_vesical']]]},
+ {t:'Antecedentes',h:'História que pesa no diferencial.',g:[['Abdominais',['hx_litiase_biliar','hx_cirurgia_abd','hx_aine_ulcera','hx_diverticulos','hx_dii','hx_hernia','hx_constipacao_cronica','hx_perda_peso','hx_litiase_renal','hx_procedimento','hx_ingestao_ce','trauma']],['Clínicos',['hx_etilismo','hx_dm','hx_fa_embolia','hx_aterosclerose','hx_trombose','hx_anticoag','hx_hepatopatia','hx_falciforme','hx_hpb_retencao','hx_dip_diu','hx_contato_gastro']]]}
+];
+
+const chip=(id,s)=>`<label class="ch${FEM.has(id)?' fem':''}"><input type="checkbox" id="f_${id}" data-f="${id}" data-s="${s}"><span>${LAB[id]}</span></label>`;
+const secs=(st,s)=>(st.g||[]).map(([h,ids])=>`<div class="sec"><h3>${h}</h3><div class="chips">${ids.map(i=>chip(i,s)).join('')}</div></div>`).join('');
+$('#f').innerHTML=STEPS.map((st,s)=>{
+  let body='';
+  if(s===0)body=`<div class="sec"><h3>Idade</h3><div class="agebox"><button type="button" id="aM" aria-label="Diminuir idade">−</button><input type="number" id="age" min="0" max="110" value="40" inputmode="numeric" aria-label="Idade em anos"><button type="button" id="aP" aria-label="Aumentar idade">+</button><span>anos</span></div><h3>Sexo</h3><div class="seg" role="radiogroup" aria-label="Sexo" style="padding-bottom:10px"><label><input type="radio" name="sex" id="sF" value="F" checked>Feminino</label><label><input type="radio" name="sex" id="sM" value="M">Masculino</label></div></div>`;
+  if(s===1)body=`<div class="torso"><div class="sides"><span>Direita do paciente</span><span>Esquerda</span></div><div class="rgs">${MAP.map(([id,t])=>`<label class="rg${id==='loc_peri'?' umb':''}"><input type="checkbox" id="f_${id}" data-f="${id}" data-s="1"><span>${t}</span></label>`).join('')}</div><div class="dif">${chip('loc_difusa',1)}</div></div>`;
+  return `<div class="stp" data-s="${s}"${s?' hidden':''}><h2>${st.t}</h2><p class="hint">${st.h}</p>${body}${secs(st,s)}</div>`;
+}).join('');
+$('#steps').innerHTML=STEPS.map((st,s)=>`<button type="button" class="sb" data-go="${s}"><i>${s+1}</i>${st.t}</button>`).join('');
+
+const fertile=s=>s.sex==='F'&&s.age>=10&&s.age<=55;
+function st(){
+  const f=new Set($$('[data-f]:checked').map(i=>i.dataset.f));
+  const sex=$('#sM').checked?'M':'F';
+  const a=parseInt($('#age').value,10);
+  return {f,sex,age:isNaN(a)?30:a};
+}
+function score(d,s){
+  if(d.sx&&d.sx!==s.sex)return null;
+  if(d.fert&&!fertile(s))return null;
+  let v=d.p||0;const pro=[],con=[];
+  (d.age||[]).forEach(([lo,hi,x])=>{if(s.age>=lo&&s.age<=hi){v+=x;(x>0?pro:con).push(['idade',x])}});
+  if(d.sm&&d.sm[s.sex]){const x=d.sm[s.sex];v+=x;(x>0?pro:con).push(['sexo',x])}
+  for(const f of s.f){const x=d.w[f];if(x){v+=x;(x>0?pro:con).push([LAB[f],x])}}
+  pro.sort((a,b)=>b[1]-a[1]);con.sort((a,b)=>a[1]-b[1]);
+  return {d,v,pro,con};
+}
+function rankTypes(s){
+  return TYPES.map(T=>{
+    const H=D.filter(d=>d.t===T.id).map(d=>score(d,s)).filter(Boolean).sort((a,b)=>b.v-a.v);
+    const syn=score(T,s);
+    return {T,H,syn,v:syn.v+.5*(H[0]?.v??0)};
+  }).sort((a,b)=>b.v-a.v);
+}
+
+let keepSel=false,hdDirty=false,autoHD='';
+
+function render(){
+  const s=st();
+  document.body.classList.toggle('m',s.sex==='M');
+  const cnt=[0,1,2,3,4].map(i=>Math.max(0,Math.min(10,parseInt($('#t'+i).value,10)||0)));
+  $('#cfgS').textContent=cnt.join(' · ');
+  STEPS.forEach((x,i)=>{$(`.sb[data-go="${i}"]`).classList.toggle('has',i>0&&$$(`[data-s="${i}"]:checked`).length>0)});
+  $('#nb').textContent=s.f.size?String(s.f.size):'';
+  if(!s.f.size){
+    $('#tiers').innerHTML='<div class="empty"><b>Nada marcado ainda</b>Preencha os achados e o diferencial aparece aqui.</div>';
+    $('#al').innerHTML='';$('#mim').innerHTML='';
+    $('#cols').innerHTML='<div class="empty"><b>Sem exames por enquanto</b>O pedido se monta conforme os achados.</div>';
+    $('#lvT').textContent='Marque os achados';$('#lvS').textContent='O tipo mais provável aparece aqui';$('#live').style.removeProperty('--c');
+    if(!hdDirty)$('#hd').value='';
+    countEx();return;
+  }
+  const RT=rankTypes(s);
+  const hi=RT[0].v,lo=RT[RT.length-1].v;
+  const pct=v=>Math.max(4,Math.round((v-lo)/((hi-lo)||1)*100));
+  const lst=(a,n)=>a.filter(x=>x[0]!=='idade'&&x[0]!=='sexo').slice(0,n).map(x=>x[0]).join(', ');
+  const exl=d=>d.ex.split(' ').filter(e=>e!=='BHCG'||fertile(s)).map(e=>d.k.split(' ').includes(e)?`<span class="k">${EX[e][0]}</span>`:EX[e][0]).join(' · ');
+  const shown=new Set();
+  const hyp=(h,n,full)=>{
+    const fa=lst(h.pro,5),co=lst(h.con,3);
+    return `<details class="hy"><summary>${n?`<span class="n">${n}</span>`:''}<b>${h.d.n}${h.d.cm?'<span class="cm">não pode passar</span>':''}</b><small>${h.v.toFixed(1)}</small></summary><div class="hb">${fa?`<p><span class="l">A favor</span>${fa}</p>`:''}${co?`<p><span class="l">Contra</span>${co}</p>`:''}${full?`<p><span class="l">Exames (chave em negrito)</span>${exl(h.d)}</p><p class="nt">${h.d.nt}</p>`:''}</div></details>`;
+  };
+
+  $('#tiers').innerHTML=RT.map((R,i)=>{
+    const H=R.H.slice(0,cnt[i]);H.forEach(h=>shown.add(h.d));
+    const a=lst(R.syn.pro,4);
+    const low=i>=3&&!H.length,top=R.H[0];
+    return `<article class="ty${i===0?' first':''}${low?' low':''}" style="--c:${TC[R.T.id]}"><div class="th"><div><span class="rk">${RK[i]}</span><h3>${R.T.n}</h3></div><span class="pts">${R.v.toFixed(1)}</span></div><div class="bar"><i style="width:${pct(R.v)}%"></i></div>${a?`<p class="syn">${a}</p>`:''}${low&&top?`<p><span class="mut">Melhor hipótese:</span> ${top.d.n} (${top.v.toFixed(1)})</p><p><span class="mut">Para afastar:</span> ${exl({ex:R.T.k,k:R.T.k})}</p>`:''}${H.map((h,j)=>hyp(h,j+1,i<3)).join('')}${!low?`<details class="tx"><summary>Exames que definem o tipo</summary><div>${exl(R.T)}<p>${R.T.nt}</p></div></details>`:''}</article>`;
+  }).join('');
+
+  const MI=D.filter(d=>d.t==='cli').map(d=>score(d,s)).filter(Boolean).sort((a,b)=>b.v-a.v).filter(r=>r.v>=4).slice(0,3);
+  $('#mim').innerHTML=MI.length?`<h3 class="mimh">Causas clínicas que imitam</h3><p class="mims">Fora dos cinco tipos cirúrgicos, mas pontuaram.</p><article class="ty low" style="--c:var(--mut)">${MI.map(h=>hyp(h,0,true)).join('')}</article>`:'';
+
+  const f=s.f,A=[];
+  const bestSurg=Math.max(...RT.map(R=>R.H[0]?.v??-99));
+  if(MI[0]&&MI[0].v>bestSurg)A.push(`Pontua mais para causa clínica (${MI[0].d.n}) do que para abdome agudo cirúrgico.`);
+  if(f.has('hipotensao'))A.push('Instável: reanimação, dois acessos calibrosos, tipagem e FAST. Instável não vai para a TC.');
+  if(f.has('peritonite_difusa')||f.has('jobert'))A.push('Peritonite difusa ou sinal de pneumoperitônio: avaliação cirúrgica imediata.');
+  if(fertile(s))A.push('Mulher em idade fértil: β-hCG antes de qualquer imagem com radiação.');
+  if(s.age>=60&&(f.has('irr_dorso')||f.has('loc_flancoE')||f.has('loc_flancoD'))&&!f.has('hx_litiase_renal'))A.push('60+ com dor em flanco/dorso sem litíase prévia: afastar AAA antes de rotular cólica renal.');
+  if(f.has('febre')&&f.has('ictericia')&&(f.has('loc_hcd')||f.has('loc_epi')))A.push('Tríade de Charcot: colangite. Hemoculturas, antibiótico, descompressão biliar.');
+  if(s.age>=45&&f.has('loc_epi'))A.push('Epigastralgia a partir de 45 anos: ECG (IAM inferior).');
+  if(f.has('dor_desproporcional')&&s.age>=50)A.push('Dor desproporcional acima de 50 anos: isquemia mesentérica até prova em contrário. Lactato normal não exclui.');
+  if(f.has('febre')&&f.has('hematuria')&&(f.has('giordano')||f.has('irr_inguinal')))A.push('Possível cálculo obstrutivo infectado: urgência urológica.');
+  if((f.has('parada_eliminacao')||f.has('distensao'))&&(f.has('febre')||f.has('peritonite_difusa')||f.has('continua')||f.has('taquicardia')))A.push('Obstrução com sinal de sofrimento de alça: lactato e avaliação cirúrgica.');
+  RT.forEach(R=>R.H.forEach(r=>{if(r.d.cm&&!shown.has(r.d)&&r.v>=6&&r.v>=.6*bestSurg)A.push(`Não pode passar: ${r.d.n} ficou fora da lista (${r.v.toFixed(1)}).`)}));
+  $('#al').innerHTML=A.map(a=>`<li>${a}</li>`).join('');
+
+  const t0=RT[0],h0=t0.H[0];
+  $('#live').style.setProperty('--c',TC[t0.T.id]);
+  $('#lvT').textContent=t0.T.n+(h0?' · '+h0.d.n:'');
+  $('#lvS').textContent=`2º ${RT[1].T.n.toLowerCase()}`+(A.length?` · ${A.length} ${A.length>1?'alertas':'alerta'}`:'');
+  autoHD=`Abdome agudo ${t0.T.n.toLowerCase().replace(' (isquêmico)','')}. HD: ${t0.H.filter((h,j)=>j===0||(j===1&&h.v>=.75*h0.v)).map(h=>h.d.n).join(' / ')}. DD: ${RT[1].H[0]?RT[1].H[0].d.n:RT[1].T.n}.`;
+  if(!hdDirty)$('#hd').value=autoHD;
+
+  const M=new Map();
+  const add=(id,pr,who,ess,key)=>{
+    if(id==='BHCG'&&!fertile(s))return;
+    if(!M.has(id))M.set(id,{id,pr:0,who:[],ess:false,key:false});
+    const o=M.get(id);o.pr+=pr;if(who&&!o.who.includes(who))o.who.push(who);o.ess=o.ess||ess;o.key=o.key||key;
+  };
+  ['HMG','EAS','GLI','UC','ELET'].forEach(e=>add(e,100,'painel básico',true,false));
+  add('BHCG',200,'idade fértil',true,true);
+  RT.forEach((R,i)=>{
+    const tk=R.T.k.split(' ');
+    R.T.ex.split(' ').forEach(e=>{const key=tk.includes(e);if(i<3||key)add(e,TW[i]*(key?2:1),'tipo '+R.T.n.toLowerCase(),key&&i<2,key)});
+    R.H.slice(0,cnt[i]).forEach(h=>{const ks=h.d.k.split(' ');h.d.ex.split(' ').forEach(e=>{const key=ks.includes(e);add(e,TW[i]*(key?2:1),h.d.n,key&&i<2,key)})});
+  });
+  MI.forEach(h=>{const ks=h.d.k.split(' ');h.d.ex.split(' ').forEach(e=>{const key=ks.includes(e);add(e,key?2:1,h.d.n,key&&h.v>=bestSurg,key)})});
+  const L=[...M.values()].sort((a,b)=>(b.ess-a.ess)||(b.pr-a.pr));
+  const prev=new Map($$('#cols [data-e]').map(i=>[i.dataset.e,i.checked]));
+  const row=o=>{
+    const on=keepSel&&prev.has(o.id)?prev.get(o.id):o.ess;
+    return `<label class="er"><input type="checkbox" data-e="${o.id}"${on?' checked':''}><span><b class="${o.key?'key':''}">${EX[o.id][0]}</b><small>${o.who.slice(0,3).join(' · ')}${o.who.length>3?' · …':''}</small></span></label>`;
+  };
+  const col=(g,t)=>{
+    const a=L.filter(o=>EX[o.id][1]===g);
+    if(!a.length)return '';
+    const e=a.filter(o=>o.ess),c=a.filter(o=>!o.ess);
+    return `<div class="eg"><h3>${t}<small>${e.length} agora · ${c.length} complementares</small></h3>${e.map(row).join('')}${c.length?`<details class="more"><summary>Complementares (${c.length})</summary>${c.map(row).join('')}</details>`:''}</div>`;
+  };
+  $('#cols').innerHTML=col('L','Laboratório')+col('I','Imagem')+col('O','Outros');
+  countEx();
+}
+function countEx(){
+  const n=$$('#cols [data-e]:checked').length;
+  $('#ne').textContent=n?String(n):'';
+  const t=n?`${n} ${n>1?'exames marcados':'exame marcado'}`:'Nenhum exame marcado';
+  $('#abN').textContent=t;$('#xaN').textContent=t;
+}
+
+let cur=0,view='ach';
+function step(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));
+  $$('.stp').forEach(p=>p.hidden=+p.dataset.s!==cur);
+  $$('.sb').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.go===cur));
+  $$('.sb[aria-current]').forEach(b=>{b.setAttribute('aria-current','step');b.scrollIntoView({block:'nearest',inline:'center'})});
+  $('#prev').disabled=cur===0;
+  $('#next').textContent=cur===STEPS.length-1?'Ver diferencial':'Próximo';
+  window.scrollTo(0,0);
+}
+const VIEWS=['ach','tip','exa'],NAMES={ach:'achados',tip:'diferencial',exa:'exames'};
+function show(v,push){
+  if(!VIEWS.includes(v))v='ach';
+  view=v;
+  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  $$('.tabs button').forEach(b=>{b.toggleAttribute('aria-current',b.dataset.v===v);if(b.dataset.v===v)b.setAttribute('aria-current','page')});
+  $('#live').hidden=v!=='ach';
+  $('#abar').hidden=v!=='exa';
+  if(push){try{history.replaceState(null,'','#'+NAMES[v])}catch(e){}}
+  window.scrollTo(0,0);
+}
+window.appBack=()=>{if(view!=='ach'){show('ach',true);return true}if(cur>0){step(cur-1);return true}return false};
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+function pedido(){
+  const ch=$$('#cols [data-e]:checked').map(i=>EX[i.dataset.e]);
+  if(!ch.length)return '';
+  const by=g=>ch.filter(e=>e[1]===g).map(e=>'- '+e[0]);
+  const parts=[['Laboratório',by('L')],['Imagem',by('I')],['Outros',by('O')]].filter(p=>p[1].length).map(p=>p[0]+':\n'+p[1].join('\n'));
+  const hd=$('#hd').value.trim();
+  return 'PEDIDO DE EXAMES\n'+(hd?'Indicação clínica: '+hd+'\n':'')+'\n'+parts.join('\n\n');
+}
+async function copy(){
+  const txt=pedido();if(!txt){toast('Nenhum exame marcado');return}
+  if(window.Android&&Android.copy){Android.copy(txt);toast('Pedido copiado');return}
+  try{await navigator.clipboard.writeText(txt);toast('Pedido copiado');$('#out').hidden=true}
+  catch(e){const o=$('#out');o.value=txt;o.hidden=false;o.focus();o.select();toast('Selecione o texto e copie')}
+}
+if(window.Android&&Android.share){$('#shr').hidden=false;$('#shr').addEventListener('click',()=>{const t=pedido();t?Android.share(t):toast('Nenhum exame marcado')})}
+$$('[data-copy]').forEach(b=>b.addEventListener('click',copy));
+
+const go=()=>{keepSel=false;render()};
+$('#f').addEventListener('change',e=>{
+  if(e.target.name==='sex'&&$('#sM').checked)FEM.forEach(id=>{$('#f_'+id).checked=false});
+  go();
+});
+$('#age').addEventListener('input',go);
+$('#aM').addEventListener('click',()=>{$('#age').value=Math.max(0,(parseInt($('#age').value,10)||0)-1);go()});
+$('#aP').addEventListener('click',()=>{$('#age').value=Math.min(110,(parseInt($('#age').value,10)||0)+1);go()});
+$$('.cfg input').forEach(i=>i.addEventListener('input',go));
+$('#cols').addEventListener('change',countEx);
+$('#hd').addEventListener('input',()=>{hdDirty=$('#hd').value!==autoHD});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)step(+b.dataset.go)});
+$('#prev').addEventListener('click',()=>step(cur-1));
+$('#next').addEventListener('click',()=>cur===STEPS.length-1?show('tip',true):step(cur+1));
+$('#liveB').addEventListener('click',()=>show('tip',true));
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v,true)));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);show(VIEWS.find(v=>NAMES[v]===h)||'ach',false)});
+$('#clr').addEventListener('click',()=>{
+  $$('[data-f]').forEach(i=>i.checked=false);
+  $('#age').value=40;$('#sF').checked=true;hdDirty=false;$('#out').hidden=true;
+  go();step(0);show('ach',true);toast('Achados limpos');
+});
+
+step(0);
+show(VIEWS.find(v=>NAMES[v]===location.hash.slice(1))||'ach',false);
+render();
+}
+</script>
+</body>
+</html>
